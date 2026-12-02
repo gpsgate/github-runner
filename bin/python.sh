@@ -18,6 +18,9 @@ if set -o | grep -q 'pipefail'; then set -o pipefail; fi
 # Architecture of the build, as named in the manifest
 : "${PYTHON_ARCH:=x64}"
 
+# Directory of this script, where the jq filter lives
+: "${PYTHON_ROOTDIR:="$( cd -P -- "$(dirname -- "$(command -v -- "$0")")" && pwd -P )"}"
+
 # Manifest listing all the builds
 : "${PYTHON_MANIFEST:="https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json"}"
 
@@ -85,17 +88,11 @@ cleanup() { rm -rf "${TMPDIR_PY:-}"; }
 # Print the version and URL of the newest stable build matching the settings, from manifest $1.
 pick_build() {
   jq -er \
-    --arg v "$PYTHON_VERSION" \
-    --arg pv "$PYTHON_PLATFORM_VERSION" \
-    --arg a "$PYTHON_ARCH" \
-    'first(
-      .[]
-      | select(.stable and (.version == $v or (.version | startswith($v + "."))))
-      | .version as $version
-      | .files[]
-      | select(.platform == "linux" and .platform_version == $pv and .arch == $a)
-      | "\($version) \(.download_url)"
-    ) // empty' "$1"
+    --arg version "$PYTHON_VERSION" \
+    --arg platform "$PYTHON_PLATFORM_VERSION" \
+    --arg arch "$PYTHON_ARCH" \
+    -f "$PYTHON_ROOTDIR/python.jq" \
+    "$1"
 }
 
 
@@ -104,6 +101,7 @@ main() {
   silent command -v jq || error "jq command not found"
   silent command -v tar || error "tar command not found"
   silent command -v bash || error "bash command not found"
+  [ -f "$PYTHON_ROOTDIR/python.jq" ] || error "No jq filter at %s" "$PYTHON_ROOTDIR/python.jq"
 
   if [ -z "$PYTHON_PLATFORM_VERSION" ]; then
     # shellcheck disable=SC1091 # os-release of the running system
