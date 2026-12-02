@@ -21,6 +21,7 @@ The workflows don't change: they behave the same here and on GitHub-hosted runne
 
 Versions are build arguments in the [Dockerfile][dockerfile], defaulting to the pins of gpsgate's workflows.
 Keep them in sync when the workflows change.
+The .NET installation script is pinned to a release of `dotnet/install-scripts` and its SHA-256, in `bin/dotnet.sh`.
 The larger build steps are POSIX shell scripts under [bin][bin], each with `-h` for help.
 
 `actions/cache` restores over the baked files when it has a hit, so both work together.
