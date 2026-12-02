@@ -42,7 +42,8 @@ docker build -t github-runner .
 ```
 
 The hook environments come from a [skeleton][precommit] of gpsgate's `.pre-commit-config.yaml`.
-Keep its repositories, `rev`s and `additional_dependencies` in sync, or build against a gpsgate checkout instead:
+Keep its repositories, `rev`s and `additional_dependencies` in sync.
+While unlikely, you can also build against a gpsgate checkout instead:
 
 ```sh
 docker build -t github-runner --build-context precommit=/path/to/gpsgate-master .
@@ -74,7 +75,8 @@ Its image is several GB: it would make every runner start slower,
 `msb` would download it again each time its tag moves, and podman storage would nest inside an OCI layer.
 
 Instead, the image enables a read-only additional image store at `/usr/lib/containers/storage`.
-Pre-pull MegaLinter into a podman store on the host and mount it into the runners:
+Pre-pull MegaLinter into a podman store on the host and mount it into the runners.
+In this example, `/srv/megalinter-store` is any host directory of your choice:
 
 ```sh
 podman --root /srv/megalinter-store pull docker.io/oxsecurity/megalinter:<tag>
