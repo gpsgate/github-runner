@@ -18,8 +18,14 @@ if set -o | grep -q 'pipefail'; then set -o pipefail; fi
 # Where to link the dotnet binary, empty to skip
 : "${DOTNET_INSTALL_LINK=/usr/bin/dotnet}"
 
-# Official installation script
-: "${DOTNET_INSTALL_SCRIPT:="https://dot.net/v1/dotnet-install.sh"}"
+# Release of dotnet/install-scripts to install with, bump together with the SHA-256
+: "${DOTNET_INSTALL_RELEASE:=v2026.07.21}"
+
+# SHA-256 of the installation script, empty to skip the check
+: "${DOTNET_INSTALL_SHA256=082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e}"
+
+# Installation script
+: "${DOTNET_INSTALL_SCRIPT:="https://raw.githubusercontent.com/dotnet/install-scripts/$DOTNET_INSTALL_RELEASE/src/dotnet-install.sh"}"
 
 # Log level: 0=error, 1=warn, 2=info, 3=debug, 4=trace
 : "${DOTNET_INSTALL_VERBOSE:=1}"
@@ -87,11 +93,19 @@ cleanup() { rm -f "${TMPFILE:-}"; }
 main() {
   silent command -v curl || error "curl command not found"
   silent command -v bash || error "bash command not found"
+  silent command -v sha256sum || error "sha256sum command not found"
 
   TMPFILE=$(mktemp)
   trap cleanup EXIT
   debug "Downloading %s" "$DOTNET_INSTALL_SCRIPT"
   curl -fsSL -o "$TMPFILE" "$DOTNET_INSTALL_SCRIPT"
+  if [ -n "$DOTNET_INSTALL_SHA256" ]; then
+    printf '%s  %s\n' "$DOTNET_INSTALL_SHA256" "$TMPFILE" | sha256sum -c - >/dev/null ||
+      error "SHA-256 mismatch for %s" "$DOTNET_INSTALL_SCRIPT"
+    debug "Verified SHA-256 of %s" "$DOTNET_INSTALL_SCRIPT"
+  else
+    warn "Running %s unverified" "$DOTNET_INSTALL_SCRIPT"
+  fi
 
   info "Installing .NET SDK %s to %s" "$DOTNET_INSTALL_CHANNEL" "$DOTNET_INSTALL_DIR"
   bash "$TMPFILE" \
