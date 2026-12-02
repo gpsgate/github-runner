@@ -27,7 +27,7 @@ ENV RUNNER_TOOL_CACHE=/opt/hostedtoolcache \
 
 SHELL ["/bin/sh", "-eu", "-c"]
 
-COPY bin/*.sh /opt/github-runner/bin/
+COPY bin/ /opt/github-runner/bin/
 
 USER root
 RUN /opt/github-runner/bin/dotnet.sh -v -c "$DOTNET_CHANNEL"
