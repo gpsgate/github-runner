@@ -103,6 +103,7 @@ main() {
   silent command -v curl || error "curl command not found"
   silent command -v jq || error "jq command not found"
   silent command -v tar || error "tar command not found"
+  silent command -v bash || error "bash command not found"
 
   if [ -z "$PYTHON_PLATFORM_VERSION" ]; then
     # shellcheck disable=SC1091 # os-release of the running system
@@ -126,7 +127,7 @@ main() {
   # setup.sh copies the current directory into the tool cache and writes the .complete marker.
   (
     cd "$TMPDIR_PY/python"
-    RUNNER_TOOL_CACHE=$PYTHON_TOOL_CACHE AGENT_TOOLSDIRECTORY=$PYTHON_TOOL_CACHE sh ./setup.sh >&2
+    RUNNER_TOOL_CACHE=$PYTHON_TOOL_CACHE AGENT_TOOLSDIRECTORY=$PYTHON_TOOL_CACHE bash ./setup.sh >&2
   )
 
   _m_dir=$PYTHON_TOOL_CACHE/Python/$_m_version/$PYTHON_ARCH

@@ -1,6 +1,6 @@
 # Pre-commit configuration
 
-[.pre-commit-config.yaml](.pre-commit-config.yaml) is a skeleton of the pre-commit [configuration]
+[.pre-commit-config.yaml][skeleton] is a skeleton of the pre-commit [configuration]
 of gpsgate's main [repository].
 The image build only uses it to install the hook environments, which jobs then find in `~/.cache/pre-commit`.
 Jobs run with the configuration of their own checkout.
@@ -18,5 +18,6 @@ Otherwise, update it to reflect the hooks and version numbers used by the main r
 docker build -t github-runner --build-context precommit=/path/to/gpsgate-master .
 ```
 
+  [skeleton]: .pre-commit-config.yaml
   [configuration]: https://github.com/gpsgate/gpsgate/blob/master/.pre-commit-config.yaml
   [repository]: https://github.com/gpsgate/gpsgate

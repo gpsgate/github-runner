@@ -34,7 +34,7 @@ RUN /opt/github-runner/bin/dotnet.sh -v -c "$DOTNET_CHANNEL"
 
 # Read-only store for images pre-pulled on the host, e.g. MegaLinter, mounted with msb -M.
 RUN sed -i '/^#additionalimagestores/,/^#\]/ s/^#//' /etc/containers/storage.conf \
-    && grep -q '^additionalimagestores' /etc/containers/storage.conf \
+    && grep -q '^"/usr/lib/containers/storage",' /etc/containers/storage.conf \
     && mkdir -p /usr/lib/containers/storage
 
 # The tool cache and the caches of the CI workflows belong to the runner user.
@@ -52,8 +52,10 @@ RUN PRE_COMMIT_VERSION="$PRE_COMMIT_VERSION" \
     && rm -rf /tmp/precommit "$HOME/.cache/pip" "$HOME/.nuget/packages"
 
 # Same venv as the semgrep job of CI.yml, which only creates it on a cache miss.
-RUN py=$(find "$RUNNER_TOOL_CACHE/Python" -mindepth 1 -maxdepth 1 -name "$PYTHON_VERSION.*" | sort -V | tail -n 1)/x64/bin/python \
-    && "$py" -m venv "$HOME/.venvs/semgrep" \
+RUN py=$(find "$RUNNER_TOOL_CACHE/Python" -mindepth 1 -maxdepth 1 \
+             \( -name "$PYTHON_VERSION" -o -name "$PYTHON_VERSION.*" \) | sort -V | tail -n 1) \
+    && [ -x "$py/x64/bin/python" ] \
+    && "$py/x64/bin/python" -m venv "$HOME/.venvs/semgrep" \
     && "$HOME/.venvs/semgrep/bin/pip" install --no-cache-dir --disable-pip-version-check \
          "semgrep==$SEMGREP_VERSION" \
          "sarif-tools==$SARIF_TOOLS_VERSION"

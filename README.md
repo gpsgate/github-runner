@@ -19,17 +19,21 @@ The workflows don't change: they behave the same here and on GitHub-hosted runne
 | csharpier 1.2.5 | `~/.dotnet/pre-commit/csharpier/1.2.5` | the `gpsgate/csharpier` hook |
 | semgrep 1.172.0, sarif-tools 3.0.5 | `~/.venvs/semgrep` | the semgrep job of `CI.yml` |
 
-Versions are build arguments in the [Dockerfile](Dockerfile), defaulting to the pins of gpsgate's workflows.
+Versions are build arguments in the [Dockerfile][dockerfile], defaulting to the pins of gpsgate's workflows.
 Keep them in sync when the workflows change.
-The larger build steps are POSIX shell scripts under [bin](bin/), each with `-h` for help.
+The larger build steps are POSIX shell scripts under [bin][bin], each with `-h` for help.
 
 `actions/cache` restores over the baked files when it has a hit, so both work together.
 The csharpier hook only installs csharpier when it can't find the pinned version,
 so `PRE_COMMIT_HOOK_CSHARPIER_INSTALL: always` still uses the baked binary.
-`setup-dotnet` and `setup-python` download a newer patch release when one exists.
+`setup-dotnet` downloads a newer patch release when one exists.
+`setup-python` uses the baked release, unless the workflow sets `check-latest`.
 The weekly rebuild keeps the image close to the latest patches.
 
 The image is about 2.7 GB larger than its base, uncompressed.
+
+  [dockerfile]: Dockerfile
+  [bin]: bin/
 
 ## Build
 
@@ -37,7 +41,7 @@ The image is about 2.7 GB larger than its base, uncompressed.
 docker build -t github-runner .
 ```
 
-The hook environments come from a [skeleton](precommit/) of gpsgate's `.pre-commit-config.yaml`.
+The hook environments come from a [skeleton][precommit] of gpsgate's `.pre-commit-config.yaml`.
 Keep its repositories, `rev`s and `additional_dependencies` in sync, or build against a gpsgate checkout instead:
 
 ```sh
@@ -46,9 +50,13 @@ docker build -t github-runner --build-context precommit=/path/to/gpsgate-master 
 
 `IMAGE` and `TAG` select the base image, `ghcr.io/efrecon/runner-krunvm-ubuntu:latest` by default.
 
-The [image workflow](.github/workflows/image.yml) builds on pull requests,
+The [image workflow][workflow] builds on pull requests,
 and pushes `ghcr.io/gpsgate/github-runner:latest` and `:sha-<commit>` from `main`.
 It also rebuilds every Monday without cache, to pick up new base images and patch releases.
+Manual runs take the tag of the base image, and push the branch name when not on `main`.
+
+  [precommit]: precommit/
+  [workflow]: .github/workflows/image.yml
 
 ## Run
 

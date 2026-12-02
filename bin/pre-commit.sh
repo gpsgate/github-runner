@@ -96,6 +96,9 @@ main() {
   [ "$#" -ge 1 ] || usage 1
   [ -f "$1" ] || error "No configuration file at %s" "$1"
   silent command -v git || error "git command not found"
+  if [ -n "$PRE_COMMIT_CSHARPIER_VERSION" ]; then
+    silent command -v dotnet || error "dotnet command not found"
+  fi
 
   _m_bin=$(python_bindir)
   [ -x "$_m_bin/python" ] || error "No Python %s in %s" "$PRE_COMMIT_PYTHON_VERSION" "$PRE_COMMIT_TOOL_CACHE"
@@ -116,7 +119,6 @@ main() {
   )
 
   if [ -n "$PRE_COMMIT_CSHARPIER_VERSION" ]; then
-    silent command -v dotnet || error "dotnet command not found"
     info "Installing csharpier %s" "$PRE_COMMIT_CSHARPIER_VERSION"
     dotnet tool install csharpier \
       --version "$PRE_COMMIT_CSHARPIER_VERSION" \

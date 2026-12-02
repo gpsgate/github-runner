@@ -86,6 +86,7 @@ cleanup() { rm -f "${TMPFILE:-}"; }
 
 main() {
   silent command -v curl || error "curl command not found"
+  silent command -v bash || error "bash command not found"
 
   TMPFILE=$(mktemp)
   trap cleanup EXIT
