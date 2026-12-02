@@ -1,0 +1,27 @@
+# Skeleton of gpsgate's pre-commit configuration, used only to warm the hook
+# environments. pre-commit keys them on repo, rev, additional_dependencies and
+# language version: keep these in sync, nothing else matters. One hook per repo
+# is enough, as the hooks of a repo share its environment.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+  - repo: https://github.com/gpsgate/mirrors-prettier
+    rev: v3.5.3
+    hooks:
+      - id: prettier
+        additional_dependencies:
+          - prettier@3.0.3
+  - repo: https://github.com/gpsgate/csharpier
+    rev: v0.4.6
+    hooks:
+      - id: csharpier
+  - repo: https://github.com/gpsgate/pre-commit-hook-lxml
+    rev: v0.1.4
+    hooks:
+      - id: format-xml
+  - repo: https://github.com/gpsgate/pre-commit-hook-branch-check
+    rev: v0.4.1
+    hooks:
+      - id: branch-check
