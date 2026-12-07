@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag of ghcr.io/efrecon/runner-krunvm-ubuntu to build on
+        description: Tag of ghcr.io/efrecon/krumiru-runner-ubuntu to build on
         default: latest
 
 concurrency:

@@ -2,11 +2,11 @@
 
 Builds a warmed-up Docker image for our self-hosted runners.
 
-The image builds on [gh-runner-krunvm][krunvm]'s `ghcr.io/efrecon/runner-krunvm-ubuntu`.
+The image builds on [krumiru]'s `ghcr.io/efrecon/krumiru-runner-ubuntu`.
 It bakes in the tools that gpsgate's CI otherwise downloads on every job, so jobs start fast.
 The workflows don't change: they behave the same here and on GitHub-hosted runners.
 
-  [krunvm]: https://github.com/efrecon/gh-runner-krunvm
+  [krumiru]: https://github.com/efrecon/krumiru
 
 ## What is in the image
 
@@ -50,7 +50,7 @@ While unlikely, you can also build against a gpsgate checkout instead:
 docker build -t github-runner --build-context precommit=/path/to/gpsgate-master .
 ```
 
-`IMAGE` and `TAG` select the base image, `ghcr.io/efrecon/runner-krunvm-ubuntu:latest` by default.
+`IMAGE` and `TAG` select the base image, `ghcr.io/efrecon/krumiru-runner-ubuntu:latest` by default.
 
 The [image workflow][workflow] builds on pull requests,
 and pushes `ghcr.io/gpsgate/github-runner:latest` and `:sha-<commit>` from `main`.
