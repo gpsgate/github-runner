@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Runner image with the tools of gpsgate's CI baked in, so jobs skip their downloads.
-ARG IMAGE=ghcr.io/efrecon/runner-krunvm-ubuntu
+ARG IMAGE=ghcr.io/efrecon/krumiru-runner-ubuntu
 ARG TAG=latest
 
 # Pre-commit configuration to install hooks for. Override with the live file through:
@@ -18,7 +18,7 @@ ARG CSHARPIER_VERSION=1.2.5
 ARG SEMGREP_VERSION=1.172.0
 ARG SARIF_TOOLS_VERSION=3.0.5
 
-LABEL org.opencontainers.image.description="GitHub runner for krunvm, with Python ${PYTHON_VERSION}, .NET ${DOTNET_CHANNEL}, pre-commit ${PRE_COMMIT_VERSION}, csharpier ${CSHARPIER_VERSION}, semgrep ${SEMGREP_VERSION} and sarif-tools ${SARIF_TOOLS_VERSION}"
+LABEL org.opencontainers.image.description="GitHub runner for krumiru, with Python ${PYTHON_VERSION}, .NET ${DOTNET_CHANNEL}, pre-commit ${PRE_COMMIT_VERSION}, csharpier ${CSHARPIER_VERSION}, semgrep ${SEMGREP_VERSION} and sarif-tools ${SARIF_TOOLS_VERSION}"
 
 ENV RUNNER_TOOL_CACHE=/opt/hostedtoolcache \
     AGENT_TOOLSDIRECTORY=/opt/hostedtoolcache \
